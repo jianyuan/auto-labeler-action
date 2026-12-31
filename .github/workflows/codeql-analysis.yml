@@ -24,13 +24,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language:
-          - javascript
+        include:
+          - language: javascript
+            source-root: src
+          # Workflows live outside src, so scan from the repo root.
+          - language: actions
+            source-root: .
 
     steps:
       - name: Checkout
         id: checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Initialize CodeQL
         id: initialize
@@ -38,7 +42,7 @@ jobs:
         with:
           config-file: .github/codeql/codeql-config.yml
           languages: ${{ matrix.language }}
-          source-root: src
+          source-root: ${{ matrix.source-root }}
 
       - name: Autobuild
         id: autobuild
